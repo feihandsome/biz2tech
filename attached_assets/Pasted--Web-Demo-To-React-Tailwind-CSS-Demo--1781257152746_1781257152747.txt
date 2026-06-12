@@ -1,0 +1,812 @@
+请生成一个企业级 Web 后台单页 Demo，产品名称为“业务需求 To 技术需求批量分析平台”。
+
+技术要求：
+- 使用 React + Tailwind CSS 生成可运行单页 Demo。
+- 不需要后端，使用本地 mock 数据。
+- 需要支持左侧菜单切换或前端路由效果。
+- 页面只包含以下 5 类：
+  1. 业务需求清单
+  2. 业务需求详情
+  3. 技术需求清单
+  4. 技术需求详情
+  5. 数据结构查询
+- 注意：业务需求详情和技术需求详情必须是两个不同页面。
+- 业务需求详情主要展示业务用户输入的内容，以及关联技术需求的摘要。
+- 技术需求详情主要展示 AI 生成的完整技术需求结构，以及原始业务需求快照。
+- 不要做成聊天界面。
+- 整体风格为企业级管理后台。
+
+====================
+一、整体布局
+====================
+
+使用以下布局：
+- 顶部栏：产品名称、项目选择器、全局搜索、用户信息。
+- 左侧菜单：
+  1. 业务需求清单
+  2. 技术需求清单
+  3. 数据结构查询
+- 主内容区：根据菜单或路由展示页面。
+
+顶部栏内容：
+- 产品名称：业务需求 To 技术需求批量分析平台
+- 当前项目：财政奖励项目
+- 全局搜索 placeholder：搜索需求编号、标题、数据源、模型
+- 用户：业务顾问A
+
+====================
+二、核心页面路由关系
+====================
+
+页面跳转关系必须如下：
+
+1. 从“业务需求清单”点击“查看业务详情”
+   → 跳转到“业务需求详情”。
+
+2. 从“业务需求详情”点击“查看关联技术需求”
+   → 跳转到“技术需求详情”。
+
+3. 从“技术需求清单”点击“查看技术详情”
+   → 跳转到“技术需求详情”。
+
+4. 从“技术需求详情”点击“查看原始业务需求”
+   → 跳转到“业务需求详情”。
+
+5. 从左侧菜单点击“数据结构查询”
+   → 跳转到“数据结构查询”。
+
+====================
+三、数据结构关系
+====================
+
+Demo 中需要内置两类数据结构：
+
+1. BusinessRequirementInput：业务需求输入结构
+2. TechnicalRequirementOutput：技术需求输出结构
+
+关系：
+- BusinessRequirementInput.requirement_id = TechnicalRequirementOutput.requirement_id
+- TechnicalRequirementOutput.business_input_snapshot 保存原始 BusinessRequirementInput 快照
+- 一条业务需求可以关联一条或多条技术需求版本
+- Demo 中每条业务需求默认展示最新技术需求版本
+
+业务需求清单和业务需求详情使用 BusinessRequirementInput。
+技术需求清单和技术需求详情使用 TechnicalRequirementOutput。
+
+====================
+四、BusinessRequirementInput 数据结构
+====================
+
+字段如下，mock 数据和界面展示必须使用这些字段：
+
+1. requirement_id
+   - 中文名：需求编号
+   - 类型：string
+   - 是否必填：否
+   - 说明：没有则系统生成
+
+2. requirement_title
+   - 中文名：需求标题
+   - 类型：string
+   - 是否必填：是
+   - 说明：业务需求名称
+
+3. requirement_description
+   - 中文名：需求描述
+   - 类型：string
+   - 是否必填：是
+   - 说明：业务用户描述想实现什么
+
+4. clear_rule
+   - 中文名：清数规则
+   - 类型：string
+   - 是否必填：否
+   - 说明：是否清旧数据，以及按什么范围清
+
+5. business_params
+   - 中文名：业务入参
+   - 类型：array
+   - 是否必填：是
+   - 说明：用户或页面传入的业务参数
+
+6. trigger_location
+   - 中文名：触发位置
+   - 类型：string
+   - 是否必填：是
+   - 说明：逻辑在哪里触发
+
+7. trigger_type
+   - 中文名：触发类型
+   - 类型：string
+   - 是否必填：是
+   - 说明：什么动作触发
+
+8. business_module
+   - 中文名：业务模块
+   - 类型：string
+   - 是否必填：否
+   - 说明：需求所属业务模块
+
+9. output_target_description
+   - 中文名：输出目标描述
+   - 类型：string
+   - 是否必填：否
+   - 说明：业务上希望结果输出到哪里
+
+10. return_result_description
+    - 中文名：返回结果描述
+    - 类型：string
+    - 是否必填：否
+    - 说明：用户希望看到什么返回
+
+11. statistical_rule
+    - 中文名：统计口径
+    - 类型：string
+    - 是否必填：否
+    - 说明：按什么维度统计或汇总
+
+12. remark
+    - 中文名：备注
+    - 类型：string
+    - 是否必填：否
+    - 说明：其他补充说明
+
+13. priority
+    - 中文名：优先级
+    - 类型：string
+    - 是否必填：否
+    - 说明：需求优先级
+
+14. owner
+    - 中文名：负责人
+    - 类型：string
+    - 是否必填：否
+    - 说明：业务确认人或负责人
+
+====================
+五、TechnicalRequirementOutput 数据结构
+====================
+
+字段如下，mock 数据和界面展示必须使用这些字段：
+
+1. requirement_id
+   - 中文名：业务需求编号
+   - 类型：string
+   - 说明：关联原始业务需求
+
+2. technical_requirement_id
+   - 中文名：技术需求编号
+   - 类型：string
+   - 说明：当前技术需求版本编号
+
+3. version
+   - 中文名：版本号
+   - 类型：number
+   - 说明：技术需求版本
+
+4. requirement_title
+   - 中文名：需求标题
+   - 类型：string
+   - 说明：沿用业务需求标题
+
+5. requirement_type
+   - 中文名：需求类型
+   - 类型：array
+   - 说明：AI 判断的需求类型，如 datatable_query、cube_write、ux_datasource
+
+6. clarity_level
+   - 中文名：清晰度
+   - 类型：string
+   - 说明：clear、partially_clear、business_unclear、technical_unclear、complex
+
+7. risk_level
+   - 中文名：风险等级
+   - 类型：string
+   - 说明：low、medium、high、complex
+
+8. status
+   - 中文名：当前状态
+   - 类型：string
+   - 说明：technical_draft_generated、need_business_clarification、need_technical_review、ready_for_code_generation
+
+9. code_generation_eligible
+   - 中文名：是否可生成代码
+   - 类型：boolean
+   - 说明：是否可以进入代码生成
+
+10. business_input_snapshot
+    - 中文名：原始业务需求快照
+    - 类型：object
+    - 说明：保存原始 BusinessRequirementInput
+
+11. analysis_summary
+    - 中文名：AI 分析摘要
+    - 类型：object
+    - 说明：AI 对业务目标和数据流的摘要
+
+12. input_params
+    - 中文名：输入参数映射
+    - 类型：array
+    - 说明：业务入参与技术字段映射
+
+13. data_sources
+    - 中文名：数据源列表
+    - 类型：array
+    - 说明：支持多个数据源
+
+14. query_steps
+    - 中文名：查询步骤
+    - 类型：array
+    - 说明：支持多个查询动作
+
+15. transform_steps
+    - 中文名：转换步骤
+    - 类型：array
+    - 说明：支持多步数据处理
+
+16. field_mappings
+    - 中文名：字段映射
+    - 类型：array
+    - 说明：来源字段到目标字段的映射
+
+17. submit_targets
+    - 中文名：提交目标
+    - 类型：array
+    - 说明：支持多个提交或输出目标
+
+18. return_data
+    - 中文名：返回数据
+    - 类型：object
+    - 说明：返回给页面、工作流或调用方的数据
+
+19. sdk_or_tool_calls
+    - 中文名：SDK 或工具调用
+    - 类型：array
+    - 说明：记录需要调用的工具或 SDK 方法
+
+20. execution_flow
+    - 中文名：执行流程
+    - 类型：array
+    - 说明：给代码生成助手使用的步骤
+
+21. clarification_items
+    - 中文名：业务澄清问题
+    - 类型：array
+    - 说明：业务用户需要回答的问题
+
+22. technical_review_items
+    - 中文名：技术确认项
+    - 类型：array
+    - 说明：技术顾问需要确认的问题
+
+23. evidence
+    - 中文名：知识依据
+    - 类型：array
+    - 说明：AI 判断依据，如工具结果、基础知识、项目知识
+
+24. validation_result
+    - 中文名：校验结果
+    - 类型：object
+    - 说明：技术对象校验结果
+
+25. code_generation_context
+    - 中文名：代码生成上下文
+    - 类型：object
+    - 说明：传给代码生成助手的信息
+
+26. created_at
+    - 中文名：创建时间
+    - 类型：string
+    - 说明：创建时间
+
+27. updated_at
+    - 中文名：更新时间
+    - 类型：string
+    - 说明：更新时间
+
+====================
+六、mock 数据要求
+====================
+
+请内置 3 条业务需求和对应 3 条技术需求。
+
+业务需求 1：
+requirement_id: REQ-001
+requirement_title: 汇总财政奖励数据到财务模型
+requirement_description: 从财政奖励数据上报表取数，汇总数据到财政奖励财务模型。
+clear_rule: 按入参清数
+business_params: ["年", "版本", "组织"]
+trigger_location: 电子表格
+trigger_type: 保存后触发
+business_module: 财政奖励
+output_target_description: 财政奖励财务模型
+return_result_description: 返回处理结果提示
+statistical_rule: 按科目、组织、年、月、政策汇总金额
+remark: 区域维度、C1、C3 根据组织维度属性生成，C2 默认 NoC2，C4 默认 NoC4
+priority: medium
+owner: 业务顾问A
+
+技术需求 1：
+technical_requirement_id: TECH-REQ-001-V1
+requirement_id: REQ-001
+version: 1
+requirement_title: 汇总财政奖励数据到财务模型
+requirement_type: ["datatable_query", "cube_write", "dimension_mapping"]
+clarity_level: clear
+risk_level: low
+status: ready_for_code_generation
+code_generation_eligible: true
+business_input_snapshot: 使用业务需求 1 的完整快照
+analysis_summary:
+  business_goal: 从财政奖励数据上报表取数，汇总后写入财政奖励财务模型
+  data_flow_summary: DAT_CZFH_DataCollect → CZFH_Entity 属性补充 → Cube_CZFH
+data_sources:
+  - DAT_CZFH_DataCollect，source_type=datatable，source_name=财政奖励数据上报表，source_role=primary，confidence=high
+  - CZFH_Entity，source_type=dimension，source_name=财政奖励组织维度，source_role=lookup，confidence=high
+  - Cube_CZFH，source_type=model，source_name=财政奖励财务模型，source_role=target_reference，confidence=high
+query_steps:
+  - 查询财政奖励数据上报表
+  - 查询组织维度属性
+transform_steps:
+  - 汇总金额
+  - 匹配组织属性
+  - 补充默认字段
+submit_targets:
+  - Cube_CZFH
+sdk_or_tool_calls:
+  - get_datatable_definition
+  - get_model_definition
+  - get_dimension_definition
+  - cube.save
+execution_flow:
+  - 获取入参
+  - 查询数据
+  - 转换数据
+  - 提交数据
+  - 返回处理结果
+
+业务需求 2：
+requirement_id: REQ-002
+requirement_title: 按期间区间查询财政奖励汇总数据
+requirement_description: 按奖励大类、奖励小类查询所有末级组织在指定区间内的汇总数，指定区间可能跨年。
+clear_rule: 不清数
+business_params: ["起始日期", "结束日期"]
+trigger_location: UX数据源
+trigger_type: 刷新数据源
+business_module: 财政奖励
+output_target_description: 页面查询结果
+return_result_description: 按奖励大类、奖励小类分组列表
+statistical_rule: 按奖励大类、奖励小类汇总金额
+remark: 指定区间可能跨年
+priority: high
+owner: 业务顾问A
+
+技术需求 2：
+technical_requirement_id: TECH-REQ-002-V1
+requirement_id: REQ-002
+version: 1
+requirement_title: 按期间区间查询财政奖励汇总数据
+requirement_type: ["cube_query", "ux_datasource", "dimension_mapping"]
+clarity_level: partially_clear
+risk_level: medium
+status: need_technical_review
+code_generation_eligible: false
+business_input_snapshot: 使用业务需求 2 的完整快照
+data_sources:
+  - Cube_CZFH，source_type=model，source_name=财政奖励财务模型，source_role=primary，confidence=high
+  - CZFH_Policy，source_type=dimension，source_name=财政奖励政策维度，source_role=lookup，confidence=medium
+  - CZFH_Entity，source_type=dimension，source_name=财政奖励组织维度，source_role=lookup，confidence=high
+query_steps:
+  - 查询财政奖励财务模型
+  - 查询政策维度属性
+  - 查询末级组织成员
+transform_steps:
+  - 跨年期间拆分
+  - 按奖励大类、奖励小类汇总
+return_data:
+  return_to: ux_datasource
+  return_business_content: 按奖励大类、奖励小类分组列表
+  technical_format: ux_datasource_format
+technical_review_items:
+  - 奖励大类、奖励小类对应的政策维度属性字段需要确认
+
+业务需求 3：
+requirement_id: REQ-003
+requirement_title: 政策奖励明细查询
+requirement_description: 查询指定组织和期间下的政策奖励明细，用于页面展示。
+clear_rule: 不清数
+business_params: ["组织", "期间"]
+trigger_location: UX数据源
+trigger_type: 刷新数据源
+business_module: 财政奖励
+output_target_description: 页面明细列表
+return_result_description: 明细列表
+statistical_rule: 按组织、期间筛选
+remark: ""
+priority: low
+owner: 业务顾问B
+
+技术需求 3：
+technical_requirement_id: TECH-REQ-003-V1
+requirement_id: REQ-003
+version: 1
+requirement_title: 政策奖励明细查询
+requirement_type: ["datatable_query", "ux_datasource"]
+clarity_level: business_unclear
+risk_level: medium
+status: need_business_clarification
+code_generation_eligible: false
+business_input_snapshot: 使用业务需求 3 的完整快照
+data_sources:
+  - DAT_CZFH_DataCollect，source_type=datatable，source_name=财政奖励数据上报表，source_role=primary，confidence=medium
+query_steps:
+  - 查询政策奖励明细
+return_data:
+  return_to: ux_datasource
+  return_business_content: 明细列表
+clarification_items:
+  - 页面明细列表需要展示哪些字段？
+
+====================
+七、页面一：业务需求清单
+====================
+
+页面标题：业务需求清单
+
+页面说明：
+展示业务用户或业务顾问输入/上传的原始业务需求。字段来源于 BusinessRequirementInput。
+
+顶部操作：
+- 新增单条需求
+- 批量上传
+- 下载模板
+- 导出业务需求
+
+筛选条件：
+- 需求编号
+- 需求标题
+- 业务模块
+- 触发位置
+- 触发类型
+- 优先级
+- 负责人
+
+表格字段必须来自 BusinessRequirementInput：
+- requirement_id 显示为 需求编号
+- requirement_title 显示为 需求标题
+- business_module 显示为 业务模块
+- business_params 显示为 入参
+- trigger_location 显示为 触发位置
+- trigger_type 显示为 触发类型
+- clear_rule 显示为 清数规则
+- output_target_description 显示为 输出目标描述
+- priority 显示为 优先级
+- owner 显示为 负责人
+- 操作：查看业务详情
+
+点击“查看业务详情”跳转到业务需求详情页。
+
+====================
+八、页面二：业务需求详情
+====================
+
+页面标题：
+业务需求详情 - {requirement_id} {requirement_title}
+
+页面目标：
+只展示业务需求本身，以及关联技术需求的简要状态。不要在该页面展示完整技术需求细节。
+
+顶部按钮：
+- 返回业务需求清单
+- 重新分析
+- 查看关联技术需求
+
+主体内容：
+
+区域一：业务需求基本信息
+使用 BusinessRequirementInput 字段展示：
+- 需求编号 requirement_id
+- 需求标题 requirement_title
+- 需求描述 requirement_description
+- 清数规则 clear_rule
+- 业务入参 business_params
+- 触发位置 trigger_location
+- 触发类型 trigger_type
+- 业务模块 business_module
+- 输出目标描述 output_target_description
+- 返回结果描述 return_result_description
+- 统计口径 statistical_rule
+- 备注 remark
+- 优先级 priority
+- 负责人 owner
+
+区域二：关联技术需求摘要
+从 TechnicalRequirementOutput 中按 requirement_id 找到关联记录，展示：
+- 技术需求编号 technical_requirement_id
+- 版本号 version
+- 清晰度 clarity_level
+- 风险等级 risk_level
+- 当前状态 status
+- 是否可生成代码 code_generation_eligible
+- 数据源摘要 data_sources
+- 提交目标摘要 submit_targets
+- 待业务澄清数 clarification_items.length
+- 待技术确认数 technical_review_items.length
+
+区域三：业务可读的 AI 分析摘要
+展示 analysis_summary 中的：
+- business_goal
+- data_flow_summary
+- summary_for_user
+
+如果没有关联技术需求，显示：
+“当前业务需求尚未生成技术需求，请点击重新分析。”
+
+====================
+九、页面三：技术需求清单
+====================
+
+页面标题：技术需求清单
+
+页面说明：
+展示 AI 根据业务需求生成的结构化技术需求。字段来源于 TechnicalRequirementOutput。
+
+顶部操作：
+- 批量重新分析
+- 导出技术需求
+- 查看可生成代码需求
+
+筛选条件：
+- 业务需求编号
+- 技术需求编号
+- 需求标题
+- 需求类型
+- 清晰度
+- 风险等级
+- 当前状态
+- 是否可生成代码
+
+表格字段必须来自 TechnicalRequirementOutput：
+- technical_requirement_id 显示为 技术需求编号
+- requirement_id 显示为 业务需求编号
+- requirement_title 显示为 需求标题
+- requirement_type 显示为 需求类型
+- clarity_level 显示为 清晰度
+- risk_level 显示为 风险等级
+- status 显示为 当前状态
+- code_generation_eligible 显示为 是否可生成代码
+- data_sources 显示为 数据源摘要
+- submit_targets 显示为 提交目标摘要
+- query_steps 显示为 查询步骤数
+- transform_steps 显示为 转换步骤数
+- sdk_or_tool_calls 显示为 工具/SDK调用数
+- updated_at 显示为 更新时间
+- 操作：查看技术详情、生成代码
+
+点击“查看技术详情”跳转到技术需求详情页。
+如果 code_generation_eligible=false，则“生成代码”按钮置灰。
+
+====================
+十、页面四：技术需求详情
+====================
+
+页面标题：
+技术需求详情 - {technical_requirement_id}
+
+页面目标：
+展示完整 TechnicalRequirementOutput。该页面面向业务顾问、技术顾问和代码生成助手，不是普通业务用户的主页面。
+
+顶部摘要：
+- 技术需求编号 technical_requirement_id
+- 业务需求编号 requirement_id
+- 需求标题 requirement_title
+- 版本号 version
+- 需求类型 requirement_type
+- 清晰度 clarity_level
+- 风险等级 risk_level
+- 当前状态 status
+- 是否可生成代码 code_generation_eligible
+
+顶部按钮：
+- 返回技术需求清单
+- 查看原始业务需求
+- 重新分析
+- 生成代码
+
+如果 code_generation_eligible=false，生成代码按钮置灰，并提示：
+“当前技术需求仍有待确认项，暂不可生成代码。”
+
+详情内容使用 Tabs：
+
+Tab 1：原始业务需求快照
+展示 business_input_snapshot，字段与 BusinessRequirementInput 一致。
+
+Tab 2：AI 分析摘要
+展示 analysis_summary。
+
+Tab 3：输入参数映射
+展示 input_params 表格。
+
+Tab 4：数据源
+展示 data_sources 表格：
+- source_type
+- source_code
+- source_name
+- source_role
+- confidence
+
+Tab 5：查询步骤
+展示 query_steps 表格：
+- query_name
+- query_type
+- query_object_code
+- filters
+- return_fields
+- output_dataset
+
+Tab 6：转换步骤
+展示 transform_steps 表格：
+- transform_name
+- transform_type
+- input_datasets
+- output_dataset
+- description
+
+Tab 7：字段映射
+展示 field_mappings 表格：
+- source_object
+- source_field
+- target_object
+- target_field
+- transform_rule
+
+Tab 8：提交目标
+展示 submit_targets 表格：
+- target_type
+- target_code
+- target_name
+- input_dataset
+- submit_method
+
+Tab 9：返回数据
+展示 return_data 卡片。
+
+Tab 10：SDK / 工具调用
+展示 sdk_or_tool_calls 表格：
+- tool_or_sdk_name
+- purpose
+- execution_phase
+- status
+- confidence
+
+Tab 11：执行流程
+用时间线展示 execution_flow：
+- flow_step_no
+- flow_step_name
+- description
+
+Tab 12：澄清与确认
+分两个区域：
+- clarification_items
+- technical_review_items
+
+Tab 13：知识依据
+展示 evidence 表格：
+- evidence_type
+- source_name
+- source_object
+- used_for
+- summary
+- confidence
+
+Tab 14：校验结果
+展示 validation_result。
+
+Tab 15：代码生成上下文
+展示 code_generation_context。
+
+Tab 16：原始 JSON
+展示完整 TechnicalRequirementOutput JSON。
+
+====================
+十一、页面五：数据结构查询
+====================
+
+页面标题：数据结构查询
+
+页面说明：
+本页面展示系统固定输入结构和输出结构。业务需求清单和业务需求详情使用 BusinessRequirementInput。技术需求清单和技术需求详情使用 TechnicalRequirementOutput。TechnicalRequirementOutput.business_input_snapshot 保存原始业务需求快照。
+
+页面包含两个 Tab：
+
+Tab 1：业务需求输入结构 BusinessRequirementInput
+展示字段说明表：
+- 字段名
+- 中文名
+- 类型
+- 是否必填
+- 示例
+- 说明
+
+字段必须完整展示 BusinessRequirementInput 的 14 个字段：
+requirement_id
+requirement_title
+requirement_description
+clear_rule
+business_params
+trigger_location
+trigger_type
+business_module
+output_target_description
+return_result_description
+statistical_rule
+remark
+priority
+owner
+
+同时展示 BusinessRequirementInput JSON 示例。
+
+Tab 2：技术需求输出结构 TechnicalRequirementOutput
+展示字段说明表：
+- 字段名
+- 中文名
+- 类型
+- 说明
+
+字段必须完整展示 TechnicalRequirementOutput 的 27 个字段：
+requirement_id
+technical_requirement_id
+version
+requirement_title
+requirement_type
+clarity_level
+risk_level
+status
+code_generation_eligible
+business_input_snapshot
+analysis_summary
+input_params
+data_sources
+query_steps
+transform_steps
+field_mappings
+submit_targets
+return_data
+sdk_or_tool_calls
+execution_flow
+clarification_items
+technical_review_items
+evidence
+validation_result
+code_generation_context
+created_at
+updated_at
+
+同时展示 TechnicalRequirementOutput jsonc 示例结构，包含每个字段的中文注释。
+
+====================
+十二、视觉和交互要求
+====================
+
+1. 企业级管理后台风格。
+2. 业务需求详情和技术需求详情必须拆成两个页面。
+3. 业务需求详情主要给业务用户看，避免展示过多技术细节。
+4. 技术需求详情展示完整技术结构，适合业务顾问、技术顾问和代码生成助手。
+5. 表格清晰，字段对齐。
+6. 状态使用彩色标签：
+   - clear：绿色
+   - partially_clear：蓝色
+   - business_unclear：橙色
+   - technical_unclear：紫色
+   - complex：红色
+   - low：绿色
+   - medium：黄色
+   - high：橙色
+   - ready_for_code_generation：绿色
+   - need_business_clarification：橙色
+   - need_technical_review：紫色
+7. JSON 示例使用代码块样式。
+8. 数据结构查询页要像字段字典一样清晰。
+9. 不要生成聊天窗口界面。
+10. Demo 不需要真实后端，使用静态 mock 数据即可。
+```
